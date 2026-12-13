@@ -14,7 +14,9 @@ Repo → Settings → Pages → Source: "Deploy from a branch", branch `main`, f
 ## 3. Notifications (free, optional)
 Install the ntfy app on both phones. Pick two long random topic names, put them in `config.js` as `NTFY_HIM` and `NTFY_HER`, and each person subscribes to their own topic in the app (anyone who knows a topic name can read it, so keep them random).
 
-## 4. PIN
-Set `PIN` in `config.js` so only she gets the controls (it's a light lock, fine for a fun app; anyone technical could bypass it). Keep the site link private-ish.
+## 4. Bubu's login (real auth)
+1. Firebase console → Build → Authentication → Get started → Sign-in method → enable **Email/Password**.
+2. Authentication → Users → Add user: Bubu's email and a password (share it with her).
+3. In `firestore.rules`, replace `BUBU_EMAIL_HERE` with that exact email and publish the rules again.
 
-Until Firebase is configured the app runs in demo mode (data only on that device).
+Only that account can award, deduct, undo, or edit rewards/buttons. Anyone (Dudu) can view, redeem a reward and add notes/appeals. In demo mode (no Firebase) the unlock button just opens the controls.

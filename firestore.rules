@@ -1,21 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Replace with Bubu's login email (the one you create in Firebase Authentication).
+    function isBubu() {
+      return request.auth != null && request.auth.token.email == 'BUBU_EMAIL_HERE';
+    }
+
     match /points/{id} {
       allow read: if true;
+      // Only Bubu awards/deducts/undoes. Dudu may only create a "redeem" (a reset to zero or less).
       allow create: if request.resource.data.keys().hasOnly(['delta','reason','ts','kind'])
                     && request.resource.data.delta is int
-                    && request.resource.data.reason is string && request.resource.data.reason.size() <= 120;
-      allow delete: if true;   // undo
+                    && request.resource.data.reason is string && request.resource.data.reason.size() <= 120
+                    && (isBubu() || (request.resource.data.kind == 'redeem' && request.resource.data.delta <= 0));
+      allow delete: if isBubu();
       allow update: if false;
     }
-    match /items/{id} {        // presets and rewards
-      allow read, delete: if true;
-      allow create: if request.resource.data.keys().hasOnly(['kind','label','value'])
+    match /items/{id} {        // presets and rewards: Bubu only
+      allow read: if true;
+      allow create: if isBubu() && request.resource.data.keys().hasOnly(['kind','label','value'])
                     && request.resource.data.label.size() <= 60;
+      allow delete: if isBubu();
       allow update: if false;
     }
-    match /comments/{id} {     // notes and appeals
+    match /comments/{id} {     // notes and appeals: anyone
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['entryId','from','text','ts'])
                     && request.resource.data.text.size() <= 300;

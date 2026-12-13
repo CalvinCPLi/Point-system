@@ -82,10 +82,11 @@ small{opacity:.55}
     <p class="note hide" id="empty">Nothing yet. Be good! 😇</p>
   </div>
   <p class="note" id="mode"></p>
+  <p class="note admin hide"><button class="lk" id="logout">Sign out</button></p>
 </main>
 
 <script type="module">
-import { firebaseConfig, HIM, HER, PIN, NTFY_HIM, NTFY_HER } from "./config.js";
+import { firebaseConfig, HIM, HER, NTFY_HIM, NTFY_HER } from "./config.js";
 const $ = id => document.getElementById(id);
 const LEVELS = [[-Infinity,"Doghouse 🐶"],[0,"Rookie 🌱"],[25,"Sweetheart 💕"],[75,"Boyfriend of the Year 🏆"],[150,"Legend 👑"]];
 let admin = false, entries = [], items = [], comments = [], db;
@@ -100,6 +101,7 @@ async function initBackend(){
     const get = c => JSON.parse(localStorage.getItem("lp-"+c)||"[]");
     $("mode").textContent = "Demo mode: saved on this device only. See README to share.";
     return {
+      login:async()=>{ admin=true; render(); }, logout:async()=>{ admin=false; render(); },
       on(c,cb){ (cbs[c]=cbs[c]||[]).push(cb); cb(get(c)); },
       async add(c,d){ const a=get(c); a.unshift({...d,id:String(Date.now()+Math.random())}); localStorage.setItem("lp-"+c,JSON.stringify(a)); (cbs[c]||[]).forEach(f=>f(a)); },
       async del(c,id){ const a=get(c).filter(x=>x.id!==id); localStorage.setItem("lp-"+c,JSON.stringify(a)); (cbs[c]||[]).forEach(f=>f(a)); }
@@ -108,9 +110,15 @@ async function initBackend(){
   const v="13.5.0", base=`https://www.gstatic.com/firebasejs/${v}/`;
   const { initializeApp } = await import(base+"firebase-app.js");
   const fs = await import(base+"firebase-firestore.js");
-  const d = fs.getFirestore(initializeApp(firebaseConfig));
+  const app = initializeApp(firebaseConfig);
+  const d = fs.getFirestore(app);
+  const au = await import(base+"firebase-auth.js");
+  const auth = au.getAuth(app);
+  au.onAuthStateChanged(auth, u => { admin = !!u; render(); });
   $("mode").textContent = "Synced live ☁️";
   return {
+    login:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),
+    logout:()=>au.signOut(auth),
     on(c,cb){ fs.onSnapshot(fs.collection(d,c), s => cb(s.docs.map(x=>({id:x.id,...x.data()})))); },
     add:(c,x)=>fs.addDoc(fs.collection(d,c),x),
     del:(c,id)=>fs.deleteDoc(fs.doc(d,c,id))
@@ -206,8 +214,13 @@ async function comment(e){
   notify(admin?NTFY_HIM:NTFY_HER, `${from} on "${e.reason||"entry"}": ${text}`);
 }
 
-$("unlock").onclick=()=>{ if(!PIN || prompt("PIN 🔑")===PIN){ admin=true; if(PIN) localStorage.setItem("lp-admin","1"); render(); } };
-if(PIN && localStorage.getItem("lp-admin")==="1") admin=true;
+$("unlock").onclick=async()=>{
+  if(!firebaseConfig){ await db.login(); return; }
+  const e=prompt(`${HER}'s email 🔑`); if(!e) return;
+  const p=prompt("Password"); if(!p) return;
+  try{ await db.login(e.trim(),p); }catch(err){ alert("Couldn't sign in: "+(err.code||err.message)); }
+};
+$("logout").onclick=()=>db.logout();
 $("add").onclick=()=>award(Math.abs(parseInt($("amount").value,10)||0));
 $("sub").onclick=()=>award(-Math.abs(parseInt($("amount").value,10)||0));
 $("paddbtn").onclick=async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; };
