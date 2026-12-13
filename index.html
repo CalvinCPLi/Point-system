@@ -67,7 +67,9 @@ li:last-child{border:0}
 .login{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .confetti{position:fixed;top:-24px;font-size:24px;animation:fall 1.8s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.confetti{display:none}}
+button.done,.chip.done,.rw button.done{background:#1f7a58!important;color:#fff!important;border-color:#1f7a58;box-shadow:0 4px 8px #1f7a5844;animation:morph 250ms ease}
+@keyframes morph{from{transform:scale(.94);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -169,7 +171,23 @@ function toast(msg){
   t.textContent=msg; t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,6000);
 }
 const friendly = e => /permission|PERMISSION/.test(e.code||e.message) ? "Save refused (permission-denied). Check that you're signed in with the exact email in the published Firestore rules." : /not-found|NOT_FOUND|unavailable/.test(e.code||e.message) ? "Database not reachable. Create the Firestore database in Firebase first. ("+(e.code||"")+")" : ((e.code?e.code+": ":"")+(e.message||String(e)));
-const safe = fn => async (...a) => { try{ await fn(...a); }catch(e){ console.error(e); toast(friendly(e)); } };
+const safe = fn => async (...a) => { try{ const r=await fn(...a); return r!==false; }catch(e){ console.error(e); toast(friendly(e)); return false; } };
+const morphs = new Map();
+function applyMorphs(){
+  document.querySelectorAll("[data-mk]").forEach(b=>{
+    const m=morphs.get(b.dataset.mk);
+    if(m && !b.classList.contains("done")){ b.dataset.orig=b.textContent; b.style.minWidth=b.offsetWidth+"px"; b.classList.add("done"); b.textContent=m.label; }
+  });
+}
+function morph(key,label,ms=1500){
+  morphs.set(key,{label});
+  applyMorphs();
+  setTimeout(()=>{
+    morphs.delete(key);
+    document.querySelectorAll(`[data-mk="${key}"].done`).forEach(b=>{ b.textContent=b.dataset.orig; b.classList.remove("done"); b.style.minWidth=""; });
+    render();
+  },ms);
+}
 function notify(topic, msg){ if(topic) fetch("https://ntfy.sh/"+topic,{method:"POST",body:msg}).catch(()=>{}); }
 const total = () => entries.reduce((a,e)=>a+e.delta,0);
 const fmt = ts => new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -193,8 +211,8 @@ function render(){
   rw.forEach(r=>{
     const row=document.createElement("div"); row.className="rw";
     const l=document.createElement("span"); l.textContent=`${r.label} · ${r.value} pts`;
-    const b=document.createElement("button"); b.className="redeem"; b.disabled=t<r.value; b.textContent=b.disabled?`Need ${r.value-t} more`:"Redeem";
-    b.onclick=()=>redeem(r);
+    const b=document.createElement("button"); b.className="redeem"; b.dataset.mk="redeem-"+r.id; b.disabled=t<r.value; b.textContent=b.disabled?`Need ${r.value-t} more`:"Redeem";
+    b.onclick=async()=>{ if(await redeem(r)) morph("redeem-"+r.id,"Redeemed ✓"); };
     row.append(l,b);
     if(admin){ const x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.setAttribute("aria-label","Delete reward"); x.onclick=()=>db.del("items",r.id); row.append(x); }
     R.append(row);
@@ -205,7 +223,7 @@ function render(){
   items.filter(i=>i.kind==="preset").forEach(p=>{
     const b=document.createElement("button"); b.className="chip"+(p.value<0?" bad":"");
     b.textContent=`${p.label} ${p.value>0?"+":""}${p.value}`;
-    b.onclick=()=>award(p.value,p.label);
+    b.dataset.mk="preset-"+p.id; b.onclick=async()=>{ if(await award(p.value,p.label)) morph("preset-"+p.id, p.value>0?"Awarded ✓":"Deducted ✓"); };
     b.oncontextmenu=e=>{e.preventDefault(); if(confirm("Delete this button?")) db.del("items",p.id);};
     P.append(b);
   });
@@ -226,12 +244,13 @@ function render(){
     });
     const act=document.createElement("div");
     const cb=document.createElement("button"); cb.className="lk"; cb.textContent=admin?"Reply / note":"Appeal / note";
-    cb.onclick=()=>comment(e); act.append(cb);
+    cb.dataset.mk="cm-"+e.id; cb.onclick=async()=>{ if(await comment(e)) morph("cm-"+e.id,"Sent ✓"); }; act.append(cb);
     if(admin){ const u=document.createElement("button"); u.className="lk"; u.textContent="Undo"; u.onclick=()=>{ if(confirm("Delete this entry?")) db.del("points",e.id); }; act.append(u); }
     li.append(act); ul.append(li);
   });
   document.querySelectorAll(".admin").forEach(el=>el.classList.toggle("hide",!admin));
   $("pinbox").classList.toggle("hide",admin);
+  applyMorphs();
 }
 
 function confetti(good){
@@ -240,20 +259,20 @@ function confetti(good){
 }
 
 const award = safe(async function award(delta,reason){
-  if(!delta) return;
+  if(!delta) return false;
   reason = reason ?? $("reason").value.trim();
   await db.add("points",{delta,reason,ts:Date.now(),kind:"award"});
   $("reason").value=""; confetti(delta>0);
   notify(NTFY_HIM, `${HER}: ${delta>0?"+":""}${delta} — ${reason||"no reason given"} (total ${total()+delta})`);
 });
 const redeem = safe(async function redeem(r){
-  const t=total(); if(t<r.value) return;
-  if(!confirm(`Redeem "${r.label}"? Points reset to 0.`)) return;
+  const t=total(); if(t<r.value) return false;
+  if(!confirm(`Redeem "${r.label}"? Points reset to 0.`)) return false;
   await db.add("points",{delta:-t,reason:`Redeemed: ${r.label} (reset)`,ts:Date.now(),kind:"redeem"});
   confetti(true); notify(NTFY_HER, `${HIM} redeemed: ${r.label} 🎁`);
 });
 const comment = safe(async function comment(e){
-  const text=prompt(admin?"Reply or note:":"Your appeal or note:"); if(!text) return;
+  const text=prompt(admin?"Reply or note:":"Your appeal or note:"); if(!text) return false;
   const from=admin?HER:HIM;
   await db.add("comments",{entryId:e.id,from,text:text.slice(0,300),ts:Date.now()});
   notify(admin?NTFY_HIM:NTFY_HER, `${from} on "${e.reason||"entry"}": ${text}`);
@@ -269,10 +288,13 @@ $("loginform").onsubmit=safe(async e=>{
   catch(err){ toast("Couldn't sign in: "+(err.code||err.message)); }
 });
 $("logout").onclick=()=>db.logout();
-$("add").onclick=()=>award(Math.abs(parseInt($("amount").value,10)||0));
-$("sub").onclick=()=>award(-Math.abs(parseInt($("amount").value,10)||0));
-$("paddbtn").onclick=safe(async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; });
-$("raddbtn").onclick=safe(async()=>{ const v=Math.abs(parseInt($("rcost").value,10)), l=$("rname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"reward",label:l,value:v}); $("rname").value=$("rcost").value=""; });
+$("add").dataset.mk="add"; $("sub").dataset.mk="sub"; $("paddbtn").dataset.mk="padd"; $("raddbtn").dataset.mk="radd";
+$("add").onclick=async()=>{ if(await award(Math.abs(parseInt($("amount").value,10)||0))) morph("add","Awarded ✓"); };
+$("sub").onclick=async()=>{ if(await award(-Math.abs(parseInt($("amount").value,10)||0))) morph("sub","Deducted ✓"); };
+$("paddbtn").onclick=async()=>{ if(await addPreset()) morph("padd","Saved ✓"); };
+const addPreset=safe(async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; });
+$("raddbtn").onclick=async()=>{ if(await addReward()) morph("radd","Added ✓"); };
+const addReward=safe(async()=>{ const v=Math.abs(parseInt($("rcost").value,10)), l=$("rname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"reward",label:l,value:v}); $("rname").value=$("rcost").value=""; });
 
 try{ db = await initBackend(); }
 catch(e){ console.error(e); toast(e.message); $("mode").textContent="Offline: "+e.message; firebaseConfig && null; db = { on(){}, add: async()=>{throw new Error("Not connected")}, del: async()=>{throw new Error("Not connected")}, login: async()=>{throw new Error("Not connected")}, logout: async()=>{} }; }
