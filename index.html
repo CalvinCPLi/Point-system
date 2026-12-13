@@ -3,45 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#9b86f0">
+<meta name="theme-color" content="#6c4fd8">
+<meta name="description" content="Dudu and Bubu's love points: chores first, then gaming.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Love Points 💖">
+<meta property="og:description" content="Dudu and Bubu's love points: chores first, then gaming.">
+<meta property="og:image" content="https://calvincpli.github.io/point-system/header.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://calvincpli.github.io/point-system/header.jpg">
 <link rel="icon" type="image/png" href="favicon-v2.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <link rel="manifest" href="manifest-v2.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Love Points">
 <title>Love Points 💖</title>
 <style>
+:root{--bg:#ece6ff;--bg2:#f8e9f3;--surface:#fff;--ink:#2f2450;--muted:#5e5278;--sec:#6c4fd8;--sec-soft:#efeaff;--sec-line:#d4c8fb;--accent:#f0568a;--accent2:#ff9a5c;--shadow:#4b2fa0;--t:200ms}
 *{box-sizing:border-box}
-body{margin:0;font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;background:linear-gradient(170deg,#e9e2ff,#f6e6f2 60%,#ffe9ef);min-height:100vh;color:#3d2f5c;padding:env(safe-area-inset-top) 16px 40px}
-main{max-width:460px;margin:0 auto}
-h1{text-align:center;font-size:1.5rem;margin:22px 0 4px}
-.sub{text-align:center;opacity:.7;margin:0 0 16px;font-size:.9rem}
-.card{background:#fffdff;border-radius:24px;padding:20px;box-shadow:0 8px 24px #6b57b422;margin-bottom:16px}
-.score{text-align:center}
-.score .num{font-size:4.5rem;font-weight:800;line-height:1;transition:transform .2s}
-.score .num.pop{transform:scale(1.25)}
-.mood{font-size:2.4rem;margin-bottom:4px}
-.lvl{font-weight:700;margin-top:6px;color:#7a5cd6}
-.bar{height:10px;background:#ebe4fb;border-radius:9px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb36b,#ff8fb1 50%,#9b86f0);width:0;transition:width .4s}
+html{overflow-x:clip}
+body{margin:0;font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.4;background:var(--bg);background:linear-gradient(170deg,var(--bg),var(--bg2));background-attachment:fixed;min-height:100vh;min-height:100svh;color:var(--ink);padding:max(16px,env(safe-area-inset-top)) 16px 48px;overflow-x:clip}
+main{max-width:480px;margin:0 auto}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+h1{text-align:center;font-size:24px;margin:16px 0 4px;line-height:1.2}
+h2{font-size:18px;margin:0 0 12px}
+.sub{text-align:center;color:var(--muted);margin:0 0 16px;font-size:16px;font-weight:600}
+.hero{display:block;width:100%;max-width:240px;max-height:32vh;max-height:32svh;object-fit:contain;border-radius:24px;box-shadow:0 8px 24px #4b2fa033;margin:12px auto 0}
+/* layer 2: surface */
+.card{background:var(--surface);border-radius:28px;padding:16px;box-shadow:0 4px 16px #4b2fa01f;margin-bottom:16px}
+.score{text-align:center;padding:24px 16px}
+.score .num{font-size:72px;font-weight:800;line-height:1;transition:transform var(--t)}
+.score .num.pop{transform:scale(1.2)}
+.mood{font-size:40px;margin-bottom:4px}
+.lvl{font-weight:700;margin-top:8px;color:var(--sec)}
+.bar{height:12px;background:var(--sec-soft);border-radius:8px;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sec);width:0;transition:width 300ms ease}
+small,.note{color:var(--muted);font-size:14px;font-weight:500}
+.note{text-align:center;margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.chip{flex:1 1 45%;border:0;border-radius:16px;padding:12px 8px;font:inherit;font-weight:700;cursor:pointer;background:#fff3f7;color:#3d2f5c;border:2px solid #ffd6e4}
-.chip.bad{background:#efeaff;border-color:#d4c8fb}
-.chip:active{transform:scale(.95)}
-input{width:100%;font:inherit;padding:12px 14px;border-radius:14px;border:2px solid #dcd2f5;margin-bottom:8px}
+/* layer 3: raised */
+button,.chip{font:inherit;font-weight:700;white-space:nowrap;min-height:44px;cursor:pointer;transition:transform var(--t),box-shadow var(--t),background var(--t)}
+.chip{flex:1 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);border:2px solid var(--sec-line);box-shadow:0 4px 8px #4b2fa026}
+.chip.bad{background:var(--sec-soft)}
+.chip:active,.go:active,.rw button:active{transform:scale(.96);box-shadow:0 2px 4px #4b2fa026}
+input{width:100%;font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--sec-line);margin-bottom:8px;background:#fff;color:var(--ink)}
 .amt{display:flex;gap:8px;align-items:center}
-.amt input{width:90px;margin:0;text-align:center}
-.go{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;color:#fff;cursor:pointer}
-.plus{background:linear-gradient(135deg,#ffa86b,#ff6f9a)}.minus{background:linear-gradient(135deg,#9a8cff,#6f63e8)}
-h2{font-size:1.05rem;margin:0 0 10px}
+.amt input{width:80px;margin:0;text-align:center}
+.go{flex:1;border:0;border-radius:12px;padding:8px 12px;color:#fff;box-shadow:0 4px 12px #4b2fa040}
+.plus{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+.minus{background:var(--sec)}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}
+.rw span{min-width:0;overflow-wrap:anywhere}
+.rw button{border:0;border-radius:12px;padding:8px 12px;color:#fff;background:var(--sec);box-shadow:0 4px 8px #4b2fa033}
+.rw .redeem{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+.rw button:disabled{background:var(--sec-soft);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.rw button.x{background:none;color:var(--muted);box-shadow:none;min-width:44px;padding:8px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #dcd2f5}
+li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--sec-line);overflow-wrap:anywhere}
 li:last-child{border:0}
-.d{font-weight:800;white-space:nowrap}.pos{color:#e0457b}.neg{color:#6f63e8}
-small{opacity:.55}
-.note{font-size:.8rem;text-align:center;opacity:.7}
-.hide{display:none}.hero{display:block;width:100%;max-width:240px;max-height:32vh;object-fit:contain;border-radius:20px;box-shadow:0 6px 18px #6b57b433;margin:10px auto 0}.rw button{background:#8c74f0}.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.rw button{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;background:#ff7fa8;color:#fff}.rw button:disabled{background:#ddd}.cm{font-size:.85rem;margin:4px 0 0 10px;opacity:.85}.lk{background:none;border:0;color:#7a5cd6;font:inherit;font-size:.8rem;cursor:pointer;padding:0 6px}.x{background:none;border:0;cursor:pointer;opacity:.5}.mini{display:flex;gap:6px}.mini input{margin:0}
-.confetti{position:fixed;top:-20px;font-size:1.6rem;animation:fall 1.8s linear forwards;pointer-events:none}
+.d{font-weight:800;white-space:nowrap}.pos{color:#4b2fb8}.neg{color:#8a3b66}
+.cm{font-size:14px;margin:4px 0 0 12px;color:var(--muted);font-weight:500}
+.lk{background:none;border:0;color:var(--sec);font-size:14px;padding:8px 12px 8px 0;min-height:44px;box-shadow:none}
+.mini{display:flex;gap:8px}.mini input{margin:0}
+.hide{display:none}
+.login{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.confetti{position:fixed;top:-24px;font-size:24px;animation:fall 1.8s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -78,7 +104,8 @@ small{opacity:.55}
   </div>
 
   <div class="card" id="pinbox">
-    <small id="herq"></small> <button class="chip" id="unlock" style="flex:none;padding:6px 12px">Unlock 🔑</button>
+    <small id="herq"></small> <button class="chip" id="unlock" style="flex:none">Unlock 🔑</button>
+    <form class="login hide" id="loginform"><input id="lemail" type="email" autocomplete="username" placeholder="Email" required><input id="lpass" type="password" autocomplete="current-password" placeholder="Password" required><button class="go minus" type="submit">Sign in</button></form>
   </div>
 
   <div class="card">
@@ -112,24 +139,37 @@ async function initBackend(){
       async del(c,id){ const a=get(c).filter(x=>x.id!==id); localStorage.setItem("lp-"+c,JSON.stringify(a)); (cbs[c]||[]).forEach(f=>f(a)); }
     };
   }
-  const v="13.5.0", base=`https://www.gstatic.com/firebasejs/${v}/`;
-  const { initializeApp } = await import(base+"firebase-app.js");
-  const fs = await import(base+"firebase-firestore.js");
+  let base, initializeApp, fs, au;
+  for(const v of ["13.5.0","12.7.0","11.10.0"]){
+    try{
+      base=`https://www.gstatic.com/firebasejs/${v}/`;
+      ({ initializeApp } = await import(base+"firebase-app.js"));
+      fs = await import(base+"firebase-firestore.js");
+      au = await import(base+"firebase-auth.js");
+      break;
+    }catch(e){ console.warn("Firebase "+v+" failed to load",e); fs=null; }
+  }
+  if(!fs) throw new Error("Couldn't load Firebase from the CDN (check your connection).");
   const app = initializeApp(firebaseConfig);
   const d = fs.getFirestore(app);
-  const au = await import(base+"firebase-auth.js");
   const auth = au.getAuth(app);
-  au.onAuthStateChanged(auth, u => { admin = !!u; render(); });
+  au.onAuthStateChanged(auth, u => { admin = !!u; $("mode").textContent = u ? "Synced live ☁️ · signed in as "+u.email : "Synced live ☁️"; render(); });
   $("mode").textContent = "Synced live ☁️";
   return {
     login:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),
     logout:()=>au.signOut(auth),
-    on(c,cb){ fs.onSnapshot(fs.collection(d,c), s => cb(s.docs.map(x=>({id:x.id,...x.data()})))); },
+    on(c,cb){ fs.onSnapshot(fs.collection(d,c), s => cb(s.docs.map(x=>({id:x.id,...x.data()}))), e => { console.error(e); toast("Can't read "+c+": "+(e.code||e.message)+". Is the Firestore database created and the rules published?"); }); },
     add:(c,x)=>fs.addDoc(fs.collection(d,c),x),
     del:(c,id)=>fs.deleteDoc(fs.doc(d,c,id))
   };
 }
 
+function toast(msg){
+  let t=$("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; t.style.cssText="position:fixed;left:16px;right:16px;bottom:16px;background:#3d2f5c;color:#fff;padding:12px 16px;border-radius:16px;z-index:9;text-align:center"; document.body.append(t); }
+  t.textContent=msg; t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,6000);
+}
+const friendly = e => /permission|PERMISSION/.test(e.code||e.message) ? "Save refused (permission-denied). Check that you're signed in with the exact email in the published Firestore rules." : /not-found|NOT_FOUND|unavailable/.test(e.code||e.message) ? "Database not reachable. Create the Firestore database in Firebase first. ("+(e.code||"")+")" : ((e.code?e.code+": ":"")+(e.message||String(e)));
+const safe = fn => async (...a) => { try{ await fn(...a); }catch(e){ console.error(e); toast(friendly(e)); } };
 function notify(topic, msg){ if(topic) fetch("https://ntfy.sh/"+topic,{method:"POST",body:msg}).catch(()=>{}); }
 const total = () => entries.reduce((a,e)=>a+e.delta,0);
 const fmt = ts => new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -153,10 +193,10 @@ function render(){
   rw.forEach(r=>{
     const row=document.createElement("div"); row.className="rw";
     const l=document.createElement("span"); l.textContent=`${r.label} · ${r.value} pts`;
-    const b=document.createElement("button"); b.textContent="Redeem"; b.disabled=t<r.value;
+    const b=document.createElement("button"); b.className="redeem"; b.disabled=t<r.value; b.textContent=b.disabled?`Need ${r.value-t} more`:"Redeem";
     b.onclick=()=>redeem(r);
     row.append(l,b);
-    if(admin){ const x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.style.background="none"; x.onclick=()=>db.del("items",r.id); row.append(x); }
+    if(admin){ const x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.setAttribute("aria-label","Delete reward"); x.onclick=()=>db.del("items",r.id); row.append(x); }
     R.append(row);
   });
 
@@ -199,39 +239,43 @@ function confetti(good){
   for(let i=0;i<18;i++){ const s=document.createElement("span"); s.className="confetti"; s.textContent=set[i%set.length]; s.style.left=Math.random()*100+"vw"; s.style.animationDelay=Math.random()*.5+"s"; document.body.append(s); setTimeout(()=>s.remove(),2600); }
 }
 
-async function award(delta,reason){
+const award = safe(async function award(delta,reason){
   if(!delta) return;
   reason = reason ?? $("reason").value.trim();
   await db.add("points",{delta,reason,ts:Date.now(),kind:"award"});
   $("reason").value=""; confetti(delta>0);
   notify(NTFY_HIM, `${HER}: ${delta>0?"+":""}${delta} — ${reason||"no reason given"} (total ${total()+delta})`);
-}
-async function redeem(r){
+});
+const redeem = safe(async function redeem(r){
   const t=total(); if(t<r.value) return;
   if(!confirm(`Redeem "${r.label}"? Points reset to 0.`)) return;
   await db.add("points",{delta:-t,reason:`Redeemed: ${r.label} (reset)`,ts:Date.now(),kind:"redeem"});
   confetti(true); notify(NTFY_HER, `${HIM} redeemed: ${r.label} 🎁`);
-}
-async function comment(e){
+});
+const comment = safe(async function comment(e){
   const text=prompt(admin?"Reply or note:":"Your appeal or note:"); if(!text) return;
   const from=admin?HER:HIM;
   await db.add("comments",{entryId:e.id,from,text:text.slice(0,300),ts:Date.now()});
   notify(admin?NTFY_HIM:NTFY_HER, `${from} on "${e.reason||"entry"}": ${text}`);
-}
+});
 
-$("unlock").onclick=async()=>{
+$("unlock").onclick=safe(async()=>{
   if(!firebaseConfig){ await db.login(); return; }
-  const e=prompt(`${HER}'s email 🔑`); if(!e) return;
-  const p=prompt("Password"); if(!p) return;
-  try{ await db.login(e.trim(),p); }catch(err){ alert("Couldn't sign in: "+(err.code||err.message)); }
-};
+  $("loginform").classList.toggle("hide"); $("lemail").focus();
+});
+$("loginform").onsubmit=safe(async e=>{
+  e.preventDefault();
+  try{ await db.login($("lemail").value.trim(),$("lpass").value); $("lpass").value=""; $("loginform").classList.add("hide"); }
+  catch(err){ toast("Couldn't sign in: "+(err.code||err.message)); }
+});
 $("logout").onclick=()=>db.logout();
 $("add").onclick=()=>award(Math.abs(parseInt($("amount").value,10)||0));
 $("sub").onclick=()=>award(-Math.abs(parseInt($("amount").value,10)||0));
-$("paddbtn").onclick=async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; };
-$("raddbtn").onclick=async()=>{ const v=Math.abs(parseInt($("rcost").value,10)), l=$("rname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"reward",label:l,value:v}); $("rname").value=$("rcost").value=""; };
+$("paddbtn").onclick=safe(async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; });
+$("raddbtn").onclick=safe(async()=>{ const v=Math.abs(parseInt($("rcost").value,10)), l=$("rname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"reward",label:l,value:v}); $("rname").value=$("rcost").value=""; });
 
-db = await initBackend();
+try{ db = await initBackend(); }
+catch(e){ console.error(e); toast(e.message); $("mode").textContent="Offline: "+e.message; firebaseConfig && null; db = { on(){}, add: async()=>{throw new Error("Not connected")}, del: async()=>{throw new Error("Not connected")}, login: async()=>{throw new Error("Not connected")}, logout: async()=>{} }; }
 db.on("points",a=>{entries=a;render();});
 db.on("items",a=>{items=a;render();});
 db.on("comments",a=>{comments=a;render();});
