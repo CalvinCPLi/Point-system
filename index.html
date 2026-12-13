@@ -268,8 +268,8 @@ const award = safe(async function award(delta,reason){
 });
 const redeem = safe(async function redeem(r){
   const t=total(); if(t<r.value) return false;
-  if(!confirm(`Redeem "${r.label}"? Points reset to 0.`)) return false;
-  await db.add("points",{delta:-t,reason:`Redeemed: ${r.label} (reset)`,ts:Date.now(),kind:"redeem"});
+  if(!confirm(`Redeem "${r.label}" for ${r.value} points? You'll have ${t-r.value} left.`)) return false;
+  await db.add("points",{delta:-r.value,reason:`Redeemed: ${r.label}`,ts:Date.now(),kind:"redeem"});
   confetti(true); notify(NTFY_HER, `${HIM} redeemed: ${r.label} 🎁`);
 });
 const comment = safe(async function comment(e){
