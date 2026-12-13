@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Replace with Bubu's login email (the one you create in Firebase Authentication).
     function isBubu() {
-      return request.auth != null && request.auth.token.email == 'BUBU_EMAIL_HERE';
+      return request.auth != null && request.auth.token.email == 'f.ye@hotmail.com';
     }
 
     match /points/{id} {
