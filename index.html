@@ -118,7 +118,7 @@ li:last-child{border:0}
 </main>
 
 <script type="module">
-import { firebaseConfig, HIM, HER, NTFY_HIM, NTFY_HER } from "./config.js";
+import { firebaseConfig, HIM, HER, HER_EMAIL, NTFY_HIM, NTFY_HER } from "./config.js";
 const $ = id => document.getElementById(id);
 const LEVELS = [[-Infinity,"Doghouse 🐶"],[0,"Rookie 🌱"],[25,"Sweetheart 💕"],[75,"Boyfriend of the Year 🏆"],[150,"Legend 👑"]];
 let admin = false, entries = [], items = [], comments = [], db;
@@ -153,7 +153,7 @@ async function initBackend(){
   const app = initializeApp(firebaseConfig);
   const d = fs.getFirestore(app);
   const auth = au.getAuth(app);
-  au.onAuthStateChanged(auth, u => { admin = !!u; $("mode").textContent = u ? "Synced live ☁️ · signed in as "+u.email : "Synced live ☁️"; render(); });
+  au.onAuthStateChanged(auth, u => { if(u && (u.email||"").toLowerCase()!==HER_EMAIL.toLowerCase()){ toast("That account isn't "+HER+"'s."); au.signOut(auth); u=null; } admin = !!u; $("mode").textContent = u ? "Synced live ☁️ · signed in as "+u.email : "Synced live ☁️"; render(); });
   $("mode").textContent = "Synced live ☁️";
   return {
     login:(e,p)=>au.signInWithEmailAndPassword(auth,e,p),

@@ -1,5 +1,6 @@
 // Paste your Firebase web config here (see README.md). Leave null for demo mode (this device only).
 export const HIM = "Dudu";   // earns the points
+export const HER_EMAIL = "f.ye@hotmail.com"; // only this login sees the controls (must match firestore.rules)
 export const HER = "Bubu";   // awards/deducts and sets rewards
 // Push notifications via ntfy.sh (free, no account). Pick two long random topic names,
 // then each person installs the ntfy app and subscribes to their own topic.
