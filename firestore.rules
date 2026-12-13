@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /points/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['delta','reason','ts','kind'])
+                    && request.resource.data.delta is int
+                    && request.resource.data.reason is string && request.resource.data.reason.size() <= 120;
+      allow delete: if true;   // undo
+      allow update: if false;
+    }
+    match /items/{id} {        // presets and rewards
+      allow read, delete: if true;
+      allow create: if request.resource.data.keys().hasOnly(['kind','label','value'])
+                    && request.resource.data.label.size() <= 60;
+      allow update: if false;
+    }
+    match /comments/{id} {     // notes and appeals
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['entryId','from','text','ts'])
+                    && request.resource.data.text.size() <= 300;
+      allow update, delete: if false;
+    }
+  }
+}

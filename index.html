@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff8fb1">
+<title>Love Points 💖</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,#ffe3ee,#e8e0ff);min-height:100vh;color:#4a2c3d;padding:env(safe-area-inset-top) 16px 40px}
+main{max-width:460px;margin:0 auto}
+h1{text-align:center;font-size:1.5rem;margin:22px 0 4px}
+.sub{text-align:center;opacity:.7;margin:0 0 16px;font-size:.9rem}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 24px #c8508a22;margin-bottom:16px}
+.score{text-align:center}
+.score .num{font-size:4.5rem;font-weight:800;line-height:1;transition:transform .2s}
+.score .num.pop{transform:scale(1.25)}
+.mood{font-size:2.4rem;margin-bottom:4px}
+.lvl{font-weight:700;margin-top:6px;color:#c2417a}
+.bar{height:10px;background:#f6dce8;border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#b69cff);width:0;transition:width .4s}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 45%;border:0;border-radius:16px;padding:12px 8px;font:inherit;font-weight:700;cursor:pointer;background:#fff0f6;color:#4a2c3d;border:2px solid #ffd1e3}
+.chip.bad{background:#f1eeff;border-color:#d9d0ff}
+.chip:active{transform:scale(.95)}
+input{width:100%;font:inherit;padding:12px 14px;border-radius:14px;border:2px solid #ffd1e3;margin-bottom:8px}
+.amt{display:flex;gap:8px;align-items:center}
+.amt input{width:90px;margin:0;text-align:center}
+.go{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;color:#fff;cursor:pointer}
+.plus{background:linear-gradient(135deg,#ff7fa8,#ff5c8a)}.minus{background:linear-gradient(135deg,#9a8cff,#6f63e8)}
+h2{font-size:1.05rem;margin:0 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #f3cfe0}
+li:last-child{border:0}
+.d{font-weight:800;white-space:nowrap}.pos{color:#e0457b}.neg{color:#6f63e8}
+small{opacity:.55}
+.note{font-size:.8rem;text-align:center;opacity:.7}
+.hide{display:none}.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.rw button{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;background:#ff7fa8;color:#fff}.rw button:disabled{background:#ddd}.cm{font-size:.85rem;margin:4px 0 0 10px;opacity:.85}.lk{background:none;border:0;color:#c2417a;font:inherit;font-size:.8rem;cursor:pointer;padding:0 6px}.x{background:none;border:0;cursor:pointer;opacity:.5}.mini{display:flex;gap:6px}.mini input{margin:0}
+.confetti{position:fixed;top:-20px;font-size:1.6rem;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub">Points for being a good boyfriend</p>
+  <div class="card score">
+    <div class="mood" id="mood">😊</div>
+    <div class="num" id="total">0</div>
+    <div class="lvl" id="lvl"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <small id="goal"></small>
+  </div>
+
+  <div class="card">
+    <h2>🎁 Rewards</h2>
+    <div id="rewards"></div>
+    <p class="note hide" id="norewards">No rewards yet.</p>
+    <div class="mini admin hide"><input id="rname" placeholder="Reward (e.g. 1hr gaming)"><input id="rcost" type="number" inputmode="numeric" placeholder="pts" style="width:80px"><button class="chip" id="raddbtn" style="flex:none">Add</button></div>
+  </div>
+
+  <div class="card admin hide">
+    <h2>🎀 Controls</h2>
+    <div class="row" id="presets"></div>
+    <div class="mini" style="margin-top:8px"><input id="pname" placeholder="New quick button label"><input id="pval" type="number" inputmode="numeric" placeholder="±pts" style="width:80px"><button class="chip" id="paddbtn" style="flex:none">Save</button></div>
+    <div style="height:12px"></div>
+    <input id="reason" placeholder="Reason (e.g. did the dishes)" maxlength="120">
+    <div class="amt">
+      <input id="amount" type="number" min="1" value="1" inputmode="numeric">
+      <button class="go plus" id="add">+ Award</button>
+      <button class="go minus" id="sub">− Deduct</button>
+    </div>
+  </div>
+
+  <div class="card" id="pinbox">
+    <small id="herq"></small> <button class="chip" id="unlock" style="flex:none;padding:6px 12px">Unlock 🔑</button>
+  </div>
+
+  <div class="card">
+    <h2>History</h2>
+    <ul id="list"></ul>
+    <p class="note hide" id="empty">Nothing yet. Be good! 😇</p>
+  </div>
+  <p class="note" id="mode"></p>
+</main>
+
+<script type="module">
+import { firebaseConfig, HIM, HER, PIN, NTFY_HIM, NTFY_HER } from "./config.js";
+const $ = id => document.getElementById(id);
+const LEVELS = [[-Infinity,"Doghouse 🐶"],[0,"Rookie 🌱"],[25,"Sweetheart 💕"],[75,"Boyfriend of the Year 🏆"],[150,"Legend 👑"]];
+let admin = false, entries = [], items = [], comments = [], db;
+
+$("title").textContent = `${HIM}'s Love Points 💖`;
+$("herq").textContent = `${HER}? `;
+
+// ---- backend: three collections, live ----
+async function initBackend(){
+  if(!firebaseConfig){
+    const cbs = {};
+    const get = c => JSON.parse(localStorage.getItem("lp-"+c)||"[]");
+    $("mode").textContent = "Demo mode: saved on this device only. See README to share.";
+    return {
+      on(c,cb){ (cbs[c]=cbs[c]||[]).push(cb); cb(get(c)); },
+      async add(c,d){ const a=get(c); a.unshift({...d,id:String(Date.now()+Math.random())}); localStorage.setItem("lp-"+c,JSON.stringify(a)); (cbs[c]||[]).forEach(f=>f(a)); },
+      async del(c,id){ const a=get(c).filter(x=>x.id!==id); localStorage.setItem("lp-"+c,JSON.stringify(a)); (cbs[c]||[]).forEach(f=>f(a)); }
+    };
+  }
+  const v="13.5.0", base=`https://www.gstatic.com/firebasejs/${v}/`;
+  const { initializeApp } = await import(base+"firebase-app.js");
+  const fs = await import(base+"firebase-firestore.js");
+  const d = fs.getFirestore(initializeApp(firebaseConfig));
+  $("mode").textContent = "Synced live ☁️";
+  return {
+    on(c,cb){ fs.onSnapshot(fs.collection(d,c), s => cb(s.docs.map(x=>({id:x.id,...x.data()})))); },
+    add:(c,x)=>fs.addDoc(fs.collection(d,c),x),
+    del:(c,id)=>fs.deleteDoc(fs.doc(d,c,id))
+  };
+}
+
+function notify(topic, msg){ if(topic) fetch("https://ntfy.sh/"+topic,{method:"POST",body:msg}).catch(()=>{}); }
+const total = () => entries.reduce((a,e)=>a+e.delta,0);
+const fmt = ts => new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const sorted = a => [...a].sort((x,y)=>(y.ts||0)-(x.ts||0));
+
+function render(){
+  const t = total(), n = $("total");
+  if(n.textContent!==String(t)){ n.classList.add("pop"); setTimeout(()=>n.classList.remove("pop"),200); }
+  n.textContent = t;
+  $("mood").textContent = t<0?"🥺":t<25?"😊":t<75?"😍":t<150?"🥰":"🤩";
+  let li=0; LEVELS.forEach((l,i)=>{ if(t>=l[0]) li=i; });
+  $("lvl").textContent = LEVELS[li][1];
+  const rw = items.filter(i=>i.kind==="reward").sort((a,b)=>a.value-b.value);
+  const nextR = rw.find(r=>r.value>t);
+  $("prog").style.width = (nextR ? Math.max(0,Math.min(100,t/nextR.value*100)) : (rw.length?100:0))+"%";
+  $("goal").textContent = nextR ? `${nextR.value-t} to go for "${nextR.label}"` : (rw.length?"Every reward unlocked! 🎉":"");
+
+  // rewards
+  const R=$("rewards"); R.textContent="";
+  $("norewards").classList.toggle("hide", rw.length>0);
+  rw.forEach(r=>{
+    const row=document.createElement("div"); row.className="rw";
+    const l=document.createElement("span"); l.textContent=`${r.label} · ${r.value} pts`;
+    const b=document.createElement("button"); b.textContent="Redeem"; b.disabled=t<r.value;
+    b.onclick=()=>redeem(r);
+    row.append(l,b);
+    if(admin){ const x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.style.background="none"; x.onclick=()=>db.del("items",r.id); row.append(x); }
+    R.append(row);
+  });
+
+  // presets
+  const P=$("presets"); P.textContent="";
+  items.filter(i=>i.kind==="preset").forEach(p=>{
+    const b=document.createElement("button"); b.className="chip"+(p.value<0?" bad":"");
+    b.textContent=`${p.label} ${p.value>0?"+":""}${p.value}`;
+    b.onclick=()=>award(p.value,p.label);
+    b.oncontextmenu=e=>{e.preventDefault(); if(confirm("Delete this button?")) db.del("items",p.id);};
+    P.append(b);
+  });
+
+  // history
+  const ul=$("list"); ul.textContent="";
+  $("empty").classList.toggle("hide",entries.length>0);
+  sorted(entries).forEach(e=>{
+    const li=document.createElement("li"); li.style.flexDirection="column";
+    const top=document.createElement("div"); top.style.cssText="display:flex;justify-content:space-between;gap:10px";
+    const left=document.createElement("div");
+    left.textContent=(e.kind==="redeem"?"🎁 ":"")+(e.reason||"(no reason)");
+    const s=document.createElement("small"); s.textContent=" · "+fmt(e.ts); left.append(s);
+    const d=document.createElement("div"); d.className="d "+(e.delta>=0?"pos":"neg"); d.textContent=(e.delta>0?"+":"")+e.delta;
+    top.append(left,d); li.append(top);
+    comments.filter(c=>c.entryId===e.id).sort((a,b)=>a.ts-b.ts).forEach(c=>{
+      const m=document.createElement("div"); m.className="cm"; m.textContent=`💬 ${c.from}: ${c.text}`; li.append(m);
+    });
+    const act=document.createElement("div");
+    const cb=document.createElement("button"); cb.className="lk"; cb.textContent=admin?"Reply / note":"Appeal / note";
+    cb.onclick=()=>comment(e); act.append(cb);
+    if(admin){ const u=document.createElement("button"); u.className="lk"; u.textContent="Undo"; u.onclick=()=>{ if(confirm("Delete this entry?")) db.del("points",e.id); }; act.append(u); }
+    li.append(act); ul.append(li);
+  });
+  document.querySelectorAll(".admin").forEach(el=>el.classList.toggle("hide",!admin));
+  $("pinbox").classList.toggle("hide",admin);
+}
+
+function confetti(good){
+  const set=good?["💖","✨","🌸","⭐"]:["💧","😿","🌧️"];
+  for(let i=0;i<18;i++){ const s=document.createElement("span"); s.className="confetti"; s.textContent=set[i%set.length]; s.style.left=Math.random()*100+"vw"; s.style.animationDelay=Math.random()*.5+"s"; document.body.append(s); setTimeout(()=>s.remove(),2600); }
+}
+
+async function award(delta,reason){
+  if(!delta) return;
+  reason = reason ?? $("reason").value.trim();
+  await db.add("points",{delta,reason,ts:Date.now(),kind:"award"});
+  $("reason").value=""; confetti(delta>0);
+  notify(NTFY_HIM, `${HER}: ${delta>0?"+":""}${delta} — ${reason||"no reason given"} (total ${total()+delta})`);
+}
+async function redeem(r){
+  const t=total(); if(t<r.value) return;
+  if(!confirm(`Redeem "${r.label}"? Points reset to 0.`)) return;
+  await db.add("points",{delta:-t,reason:`Redeemed: ${r.label} (reset)`,ts:Date.now(),kind:"redeem"});
+  confetti(true); notify(NTFY_HER, `${HIM} redeemed: ${r.label} 🎁`);
+}
+async function comment(e){
+  const text=prompt(admin?"Reply or note:":"Your appeal or note:"); if(!text) return;
+  const from=admin?HER:HIM;
+  await db.add("comments",{entryId:e.id,from,text:text.slice(0,300),ts:Date.now()});
+  notify(admin?NTFY_HIM:NTFY_HER, `${from} on "${e.reason||"entry"}": ${text}`);
+}
+
+$("unlock").onclick=()=>{ if(!PIN || prompt("PIN 🔑")===PIN){ admin=true; if(PIN) localStorage.setItem("lp-admin","1"); render(); } };
+if(PIN && localStorage.getItem("lp-admin")==="1") admin=true;
+$("add").onclick=()=>award(Math.abs(parseInt($("amount").value,10)||0));
+$("sub").onclick=()=>award(-Math.abs(parseInt($("amount").value,10)||0));
+$("paddbtn").onclick=async()=>{ const v=parseInt($("pval").value,10), l=$("pname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"preset",label:l,value:v}); $("pname").value=$("pval").value=""; };
+$("raddbtn").onclick=async()=>{ const v=Math.abs(parseInt($("rcost").value,10)), l=$("rname").value.trim(); if(!l||!v) return; await db.add("items",{kind:"reward",label:l,value:v}); $("rname").value=$("rcost").value=""; };
+
+db = await initBackend();
+db.on("points",a=>{entries=a;render();});
+db.on("items",a=>{items=a;render();});
+db.on("comments",a=>{comments=a;render();});
+render();
+</script>
+</body>
+</html>
